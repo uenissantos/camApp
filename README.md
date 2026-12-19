@@ -1,6 +1,19 @@
 # Câmeras — grade ao vivo (1 a 10), gravação, movimento e PTZ
 
-Versão 3 (2026-12-18): **movimento contínuo de verdade** — um único ContinuousMove com Timeout longo (PT30S) mantém o motor girando direto até o Stop, nas setas (segurar = girando, soltar = para) e no Seguir pessoa (gira direto em direção à pessoa, desacelerando perto do centro, sem pulso-para-espera). Antes o comando era repetido a cada 180 ms e cada repetição reiniciava o "passo" da câmera: ela andava em passinhos lentos. Áudio: lei A-law/μ-law conferida pela suavidade do sinal (payload type trocado gera ruído áspero), taxa pelo tamanho mediano do pacote, pacotes duplicados/fora de ordem descartados, passa-altas + gate de chiado + ganho contido, buffer de jitter sem truncar pacote. Vídeo: quadro com pacote perdido é descartado até o próximo keyframe em vez de virar borrão no decoder. (Versão 2: gravação contínua única, imagem multithread/escala suave, AAC 16 kHz/64 kbps.)
+Versão 9 (2026-12-19): pronto para gerar o executável (`gerar_exe.bat`, com ícone) e publicado
+no GitHub. O PTZ dessa câmera anda **um passo por comando** no firmware — contínuo, absoluto e
+relativo andam igual, em passinhos (testado na câmera real). O que funciona é repetir o comando
+rápido, passo atrás de passo: a v6 passou a repetir a cada 0,18 s e a v8 apertou para **0,10 s**,
+sem esperar a resposta de cada comando. A velocidade enviada muda o tamanho do passo: as opções
+vão de **Fraca 0,5** a **Máxima 16,0** (0,5 / 1,0 / 2,0 / 4,0 / Turbo 8,0 / Máxima 16,0). Na
+câmera real, 4,0 ficou muito, muito melhor que antes, mas ainda abaixo do aplicativo oficial;
+8,0 e 16,0 entraram na v8 para testar qual gira mais rápido sem pular demais nem passar do ponto
+(no Seguir pessoa, perto do centro a velocidade cai para uma fração da escolhida).
+Áudio: lei A-law/μ-law conferida pela suavidade do sinal (payload type trocado gera ruído áspero),
+taxa pelo tamanho mediano do pacote, pacotes duplicados/fora de ordem descartados, passa-altas +
+gate de chiado + ganho contido, buffer de jitter sem truncar pacote. Vídeo: quadro com pacote
+perdido é descartado até o próximo keyframe em vez de virar borrão no decoder.
+(Versão 2: gravação contínua única, imagem multithread/escala suave, AAC 16 kHz/64 kbps.)
 
 Base: YooFree (GPL-3.0). Reaproveita descoberta, RTSP/DVRIP e player.
 
@@ -27,7 +40,8 @@ Base: YooFree (GPL-3.0). Reaproveita descoberta, RTSP/DVRIP e player.
   **ONVIF relativo** e **ONVIF contínuo**. Se um modo andar picotado na sua câmera, teste o próximo na
   hora, sem nova versão. O texto ao lado das setas diz qual está em uso.
   Se o ONVIF pedir login: ⋯ > Alterar senha (a senha vai para o cofre do sistema). Cada toque dura o **Passo** escolhido (curto 0,6 s … bem longo 4 s);
-  segurar gira direto, sem passinhos, e soltar para. Câmera de cabeça para baixo: ⋯ > Inverter setas.
+  segurar repete o comando a cada 0,10 s (passo atrás de passo, que é como esse firmware gira) e soltar para.
+  A **Velocidade** ao lado das setas (0,5 a 16,0) muda o tamanho do passo. Câmera de cabeça para baixo: ⋯ > Inverter setas.
 - Duplo clique no quadro (ou ⋯ > Ampliar) amplia; Esc volta. ⋯ também: renomear, senha, reconectar, remover.
 - **🔍 Reencontrar câmeras**: se o IP mudou, procura de novo (por MAC/serial; sem isso pergunta antes).
   Dica: reserve o IP da câmera no roteador.
@@ -45,8 +59,8 @@ câmera está sozinha na tela (1 câmera ou ampliada com duplo clique), é decod
 O tamanho aparece ao lado de "Ao vivo" (ex.: 1920×1080).
 
 ## Seguir pessoa
-Botão **👤 Seguir**: detecta pessoas (YOLOX-Nano, offline, em `models/`) e gira a câmera de forma
-contínua em direção à pessoa, reajustando direção e velocidade a cada detecção (desacelera perto do
+Botão **👤 Seguir**: detecta pessoas (YOLOX-Nano, offline, em `models/`) e gira a câmera em
+direção à pessoa repetindo o comando rápido, reajustando direção e velocidade a cada detecção (desacelera perto do
 centro), até centralizar. Mantém a mesma pessoa pela cor
 da roupa, para no fim do giro (ou se a câmera não responde) e pausa quando você usa as setas. Os
 retângulos aparecem na imagem (verde = alvo). Se girar para o lado errado: ⋯ > Inverter setas.
@@ -74,7 +88,9 @@ ou `ptz_service` se o automático não acertar. O **🩺 Diagnóstico** testa os
 
 ## Gerar o executável (.exe)
 
-Rode `gerar_exe.bat` no Windows. Ele instala as dependências e o PyInstaller e gera
+Rode `gerar_exe.bat` no Windows. Ele instala as dependências e o PyInstaller, gera o ícone e
+baixa o modelo de detecção de pessoa se faltarem, e gera
 `dist\Cameras.exe`: um arquivo único, com ícone, sem precisar de Python para usar.
+Se algo der errado, a janela fica aberta mostrando o erro.
 As câmeras e senhas ficam salvas no computador de quem usa (configuração em
 `%APPDATA%\Cameras`, senha no cofre do Windows), nunca dentro do .exe.
