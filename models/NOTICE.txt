@@ -1,0 +1,3 @@
+yolox_nano.onnx — detector de objetos YOLOX-Nano (somente a classe "pessoa" e usada).
+Origem: https://github.com/Megvii-BaseDetection/YOLOX (release 0.1.1rc0). Licenca: Apache-2.0.
+Roda localmente (OpenCV DNN); nenhum dado sai do computador.

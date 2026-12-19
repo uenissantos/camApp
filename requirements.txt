@@ -1,0 +1,5 @@
+PySide6>=6.6
+av>=12.0
+numpy>=1.24
+keyring>=24.0
+opencv-python-headless>=4.8
